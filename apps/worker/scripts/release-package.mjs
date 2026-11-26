@@ -138,6 +138,10 @@ export async function preparePackage({ root, directory, cloud, env, run = comman
     ['--filter', '@uptimer/web', 'exec', 'vite', 'build', '--outDir', join(directory, 'web')],
     { cwd: root, env: buildEnv },
   );
+  // Pages-only files are public assets copied by Vite; Worker assets reject them.
+  if (target.hosting === 'single_worker')
+    for (const name of ['_worker.js', '_routes.json'])
+      await rm(join(directory, 'web', name), { force: true });
   const buildConfig = join(directory, 'build.json');
   await writeJson(buildConfig, {
     ...cfg,
